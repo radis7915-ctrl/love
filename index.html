@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Для тебя</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font:14px monospace}
+#start{padding:80px 16px;line-height:2}
+.r{color:#e0245e}.g{color:#3ddc84}
+#msg{font-style:italic;margin-top:20px;min-height:28px}
+button{display:none;margin-top:12px;background:#8b0a2a;color:#fff;border:1px solid #e0245e;padding:14px 32px;font:bold 14px monospace;letter-spacing:1px}
+canvas{display:none}
+</style>
+</head>
+<body>
+<div id="start">
+  <div class="r" id="l1"></div>
+  <div>[status] <span class="g" id="st"></span></div>
+  <div id="msg"></div>
+  <button id="btn">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+</div>
+<canvas id="c"></canvas>
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function type(el, text) {
+  for (const ch of text) { el.textContent += ch; await wait(40); }
+}
+(async () => {
+  await type(l1, "[system] Initializing heart.PROTOCOL_v2.0...");
+  await wait(400);
+  st.textContent = "READY";
+  await type(msg, "> Секретное сообщение для тебя, открой его");
+  btn.style.display = "inline-block";
+})();
+
+const WORDS = ["Я тебя люблю","I love you","Te amo","Ti amo","Je t'aime","Ich liebe dich",
+  "Eu te amo","Seni seviyorum","Kocham cię","Я тебе кохаю","사랑해","愛してる","我愛你",
+  "Anh yêu em","Aku cinta kamu","Jag älskar dig","Ik hou van jou","Σ' αγαπώ","ฉันรักเธอ"];
+
+function heart() {
+  start.style.display = "none";
+  c.style.display = "block";
+  const W = innerWidth, H = innerHeight, d = devicePixelRatio || 1;
+  c.width = W * d; c.height = H * d;
+  c.style.width = W + "px"; c.style.height = H + "px";
+  const x = c.getContext("2d");
+  x.scale(d, d); x.textAlign = "center"; x.textBaseline = "middle";
+
+  const s = Math.min(W / 2.45, H / 2.5);
+  const inside = (px, py) => {
+    const a = (px - W / 2) / s, b = (H / 2 - py) / s + 0.12;
+    return (a*a + b*b - 1) ** 3 - a*a * b*b*b <= 0;
+  };
+
+  // раскладываем слова внутри сердца без наложений
+  const placed = [];
+  for (let i = 0; i < 9000; i++) {
+    const t = WORDS[Math.random() * WORDS.length | 0];
+    const f = i < 1500 ? 11 : i < 4000 ? 9 : 7;
+    x.font = `bold ${f}px sans-serif`;
+    const w = x.measureText(t).width, px = Math.random() * W, py = Math.random() * H;
+    const l = px - w/2, r = px + w/2, u = py - f/2, b = py + f/2;
+    if (![[l,u],[r,u],[l,b],[r,b]].every(p => inside(...p))) continue;
+    if (placed.some(o => l < o.r + 2 && r > o.l - 2 && u < o.b + 1 && b > o.u - 1)) continue;
+    placed.push({t, f, px, py, l, r, u, b});
+  }
+  placed.sort((a, b) => a.py - b.py);   // появляются сверху вниз
+
+  let t0 = null;
+  function draw(now) {
+    t0 ??= now;
+    const time = now - t0;
+    x.clearRect(0, 0, W, H);
+    const beat = 1 + 0.025 * Math.max(0, Math.sin(time / 250));
+    x.save();
+    x.translate(W/2, H/2); x.scale(beat, beat); x.translate(-W/2, -H/2);
+    placed.forEach((o, i) => {
+      const age = time - i * 18;
+      if (age < 0) return;
+      x.globalAlpha = Math.min(1, age / 400);
+      x.fillStyle = age < 500 || Math.sin(time/400 + i*7) > 0.98 ? "#fff" : "#e0243f";
+      x.font = `bold ${o.f}px sans-serif`;
+      x.fillText(o.t, o.px, o.py);
+    });
+    x.restore();
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+}
+
+// кнопка или нажатие в любом месте
+start.onclick = () => { if (btn.style.display !== "none") heart(); };
+</script>
+</body>
+</html>
