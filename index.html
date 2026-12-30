@@ -5,97 +5,106 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Для тебя</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font:14px monospace}
-#start{padding:80px 16px;line-height:2}
-.r{color:#e0245e}.g{color:#3ddc84}
-#msg{font-style:italic;margin-top:20px;min-height:28px}
-button{display:none;margin-top:12px;background:#8b0a2a;color:#fff;border:1px solid #e0245e;padding:14px 32px;font:bold 14px monospace;letter-spacing:1px}
-canvas{display:none}
+html,body{margin:0;height:100%;overflow:hidden;color:#ffe9ee;font-family:'Marck Script',cursive;text-align:center}
+body{background:radial-gradient(circle at 50% 42%,#7a2a55 0,#35123f 45%,#0d0620 100%)}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;opacity:0;pointer-events:none;transition:opacity .9s}
+.on{opacity:1;pointer-events:auto}
+h1{margin:0;font-weight:400;font-size:38px;text-shadow:0 0 18px #ff7aa2}
+button{font:24px 'Marck Script',cursive;color:#4a1030;border:0;border-radius:40px;padding:12px 44px;background:linear-gradient(135deg,#ffe6b0,#ffb3c6);box-shadow:0 0 28px #ff7aa299}
+.gift{width:230px;filter:drop-shadow(0 0 28px #ff4d7d);animation:jump 1.6s ease-in-out infinite}
+.gift svg{display:block;width:100%;overflow:visible}
+@keyframes jump{0%,100%{transform:translateY(0) scale(1.05,.95)}50%{transform:translateY(-32px) scale(.98,1.02)}}
+.open{animation:none;transition:.9s;transform:scale(2.4) rotate(8deg);opacity:0}
+.small{width:90px;margin-top:-6px}
+#tree{width:270px;height:300px;overflow:visible}
+#tree circle{opacity:0;animation:light .6s forwards,twinkle 1.8s ease-in-out infinite alternate}
+@keyframes light{to{opacity:1}}
+@keyframes twinkle{to{transform:scale(.55);filter:brightness(1.6)}}
+#tree circle{transform-box:fill-box;transform-origin:center}
+.paper{width:76%;max-height:70%;overflow:auto;padding:34px 24px;border-radius:14px;background:linear-gradient(#fffaf0,#ffeedd);color:#5a1f38;font-size:25px;line-height:1.55;white-space:pre-line;box-shadow:0 0 50px #ff7aa288,inset 0 0 0 2px #e9b97f,inset 0 0 0 7px #fffaf0,inset 0 0 0 8px #e9b97f;transform:translateY(60px) scale(.8);transition:1s .2s}
+.on .paper{transform:none}
+.spark{position:fixed;bottom:-20px;border-radius:50%;background:#ffd7e2;box-shadow:0 0 10px 3px #ff8fb1;pointer-events:none;animation:rise linear infinite}
+@keyframes rise{20%{opacity:.8}to{transform:translate(30px,-110vh);opacity:0}}
 </style>
 </head>
 <body>
-<div id="start">
-  <div class="r" id="l1"></div>
-  <div>[status] <span class="g" id="st"></span></div>
-  <div id="msg"></div>
-  <button id="btn">🔒 СЕКРЕТНОЕ СООБЩЕНИЕ</button>
+<template id="heart">
+<svg viewBox="0 -14 100 104">
+  <defs><radialGradient id="h" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#ff9db5"/><stop offset=".4" stop-color="#ef2f62"/><stop offset="1" stop-color="#8d0a36"/></radialGradient>
+  <linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c9"/><stop offset=".5" stop-color="#f4c56a"/><stop offset="1" stop-color="#c98a2e"/></linearGradient></defs>
+  <path fill="url(#h)" d="M50 88C20 68 2 49 2 28C2 13 13 3 27 3c10 0 19 6 23 15C54 9 63 3 73 3c14 0 25 10 25 25c0 21-18 40-48 60z"/>
+  <path fill="none" stroke="url(#r)" stroke-width="8" d="M50 18Q54 55 50 87M3 33Q50 46 97 33"/>
+  <g fill="url(#r)" stroke="#a96d1c" stroke-width=".6">
+    <path d="M47 24Q35 33 30 52l8-4 4 7Q45 37 52 26zM53 24q12 9 17 28l-8-4-4 7Q55 37 48 26z"/>
+    <path d="M50 20C38-4 14-12 13 4s22 22 37 16zM50 20C62-4 86-12 87 4S65 26 50 20z"/>
+    <ellipse cx="50" cy="21" rx="7" ry="6"/>
+  </g>
+  <path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55" d="M11 26q1-13 14-16"/>
+</svg>
+</template>
+
+<div class="screen on" id="s1">
+  <h1>Для тебя, Зария</h1>
+  <div class="gift" id="g1"></div>
+  <button id="b1">Нажми</button>
 </div>
-<canvas id="c"></canvas>
+
+<div class="screen" id="s2">
+  <svg id="tree" viewBox="0 0 270 300"></svg>
+  <div class="gift small" id="g2"></div>
+  <button id="b2">Открыть подарок</button>
+</div>
+
+<div class="screen" id="s3">
+<div class="paper">Зария,
+
+ты у меня умница и самое лучшее, что случилось со мной за этот год.
+
+Я очень рад, что ты у меня есть, и благодарен тебе за всё.
+
+Люблю тебя ❤️</div>
+</div>
+
 <script>
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
+const buzz = () => tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred("medium");
+const show = id => document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+g1.appendChild(heart.content.cloneNode(true));
+g2.appendChild(heart.content.cloneNode(true));
 
-const wait = ms => new Promise(r => setTimeout(r, ms));
-async function type(el, text) {
-  for (const ch of text) { el.textContent += ch; await wait(40); }
-}
-(async () => {
-  await type(l1, "[system] Initializing heart.PROTOCOL_v2.0...");
-  await wait(400);
-  st.textContent = "READY";
-  await type(msg, "> Секретное сообщение для тебя, открой его");
-  btn.style.display = "inline-block";
-})();
-
-const WORDS = ["Я тебя люблю","I love you","Te amo","Ti amo","Je t'aime","Ich liebe dich",
-  "Eu te amo","Seni seviyorum","Kocham cię","Я тебе кохаю","사랑해","愛してる","我愛你",
-  "Anh yêu em","Aku cinta kamu","Jag älskar dig","Ik hou van jou","Σ' αγαπώ","ฉันรักเธอ"];
-
-function heart() {
-  start.style.display = "none";
-  c.style.display = "block";
-  const W = innerWidth, H = innerHeight, d = devicePixelRatio || 1;
-  c.width = W * d; c.height = H * d;
-  c.style.width = W + "px"; c.style.height = H + "px";
-  const x = c.getContext("2d");
-  x.scale(d, d); x.textAlign = "center"; x.textBaseline = "middle";
-
-  const s = Math.min(W / 2.45, H / 2.5);
-  const inside = (px, py) => {
-    const a = (px - W / 2) / s, b = (H / 2 - py) / s + 0.12;
-    return (a*a + b*b - 1) ** 3 - a*a * b*b*b <= 0;
+function plantTree() {
+  const add = (x, y, r, color, delay) => {
+    const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    Object.entries({cx: x, cy: y, r, fill: color}).forEach(([k, v]) => c.setAttribute(k, v));
+    c.style.animationDelay = `${delay}s, ${delay + Math.random()}s`;
+    c.style.filter = `drop-shadow(0 0 4px ${color})`;
+    tree.appendChild(c);
   };
-
-  // раскладываем слова внутри сердца без наложений
-  const placed = [];
-  for (let i = 0; i < 9000; i++) {
-    const t = WORDS[Math.random() * WORDS.length | 0];
-    const f = i < 1500 ? 11 : i < 4000 ? 9 : 7;
-    x.font = `bold ${f}px sans-serif`;
-    const w = x.measureText(t).width, px = Math.random() * W, py = Math.random() * H;
-    const l = px - w/2, r = px + w/2, u = py - f/2, b = py + f/2;
-    if (![[l,u],[r,u],[l,b],[r,b]].every(p => inside(...p))) continue;
-    if (placed.some(o => l < o.r + 2 && r > o.l - 2 && u < o.b + 1 && b > o.u - 1)) continue;
-    placed.push({t, f, px, py, l, r, u, b});
+  const colors = ["#7dffb2", "#7dffb2", "#c9ffd9", "#ffd166", "#ff7aa2"];
+  for (let i = 0; i < 190; i++) {             // спираль из огоньков
+    const p = i / 190, a = i * .55, w = 8 + p * 112;
+    add(135 + Math.cos(a) * w, 40 + p * 235 + Math.sin(a) * w * .16,
+        2 + Math.random() * 2.5, colors[i % 5], (1 - p) * 1.8);
   }
-  placed.sort((a, b) => a.py - b.py);   // появляются сверху вниз
-
-  let t0 = null;
-  function draw(now) {
-    t0 ??= now;
-    const time = now - t0;
-    x.clearRect(0, 0, W, H);
-    const beat = 1 + 0.025 * Math.max(0, Math.sin(time / 250));
-    x.save();
-    x.translate(W/2, H/2); x.scale(beat, beat); x.translate(-W/2, -H/2);
-    placed.forEach((o, i) => {
-      const age = time - i * 18;
-      if (age < 0) return;
-      x.globalAlpha = Math.min(1, age / 400);
-      x.fillStyle = age < 500 || Math.sin(time/400 + i*7) > 0.98 ? "#fff" : "#e0243f";
-      x.font = `bold ${o.f}px sans-serif`;
-      x.fillText(o.t, o.px, o.py);
-    });
-    x.restore();
-    requestAnimationFrame(draw);
-  }
-  requestAnimationFrame(draw);
-  if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
+  add(135, 26, 11, "#ffe08a", 2);             // макушка
 }
 
-// кнопка или нажатие в любом месте
-start.onclick = () => { if (btn.style.display !== "none") heart(); };
+b1.onclick = () => {
+  buzz(); b1.disabled = true;
+  g1.classList.add("open");
+  setTimeout(() => { plantTree(); show("s2"); }, 700);
+};
+b2.onclick = () => { buzz(); show("s3"); };
+
+for (let i = 0; i < 28; i++) {
+  const s = document.createElement("span"), size = 2 + Math.random() * 4;
+  s.className = "spark";
+  s.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;opacity:0;animation-duration:${7+Math.random()*8}s;animation-delay:-${Math.random()*12}s`;
+  document.body.appendChild(s);
+}
 </script>
 </body>
 </html>
